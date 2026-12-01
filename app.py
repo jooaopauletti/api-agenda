@@ -1,11 +1,16 @@
 from flask import Flask, jsonify, request, session
 from models import db, Contato, Usuario
 from dotenv import load_dotenv
+from google import genai          # biblioteca do Gemini
 import os
+import json
 from werkzeug.security import generate_password_hash, check_password_hash
 
 load_dotenv()
 SECRET_KEY = os.getenv('SECRET_KEY')
+GEMINI_API_KEY = os.getenv('GEMINI_API_KEY')
+cliente = genai.Client(api_key=GEMINI_API_KEY)
+
 DB_NAME = 'apiagenda.db'
 
 app = Flask(__name__)
@@ -133,6 +138,35 @@ def deletar(id):
     db.session.delete(contato)
     db.session.commit()
     return jsonify({'mensagem': 'Contato removido com sucesso!'}), 200
+
+@app.route('/contatos/texto', methods=['POST'])
+def adicionartexto():
+    if 'usuario_id' not in session:
+        return jsonify({'erro': 'Faça o login!'}), 401
+
+    requisicao = request.get_json()        # lê o JSON que chegou na rota
+    texto = requisicao['texto']            # pega o campo "texto"
+
+    resposta = cliente.models.generate_content(
+        model='gemini-3.5-flash-lite',
+        contents=f'''Extraia do texto abaixo o nome, o telefone e o e-mail.
+Responda somente com um JSON contendo exatamente as chaves "nome", "telefone" e "email", sem nenhum texto antes ou depois.
+
+Texto: {texto}'''                          # f-string encaixa o texto recebido
+    )
+
+    dados = json.loads(resposta.text)      # resposta do Gemini → dicionário
+ 
+    nome = dados['nome'].strip()
+    telefone = dados['telefone'].strip()
+    email = dados['email'].strip()
+
+    novo_contato = Contato(nome=nome, email=email, telefone=telefone, usuario_id=session['usuario_id'])
+
+    db.session.add(novo_contato)
+    db.session.commit()
+
+    return jsonify({'mensagem': 'Contato adicionado com sucesso!'}), 201
 
 if __name__ == '__main__':
     app.run(debug=True)
