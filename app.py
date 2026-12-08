@@ -44,8 +44,11 @@ def listar_contatos():
 @app.route('/login', methods=['POST'])
 def login():
     dados = request.get_json()
-    login = dados['login'].strip()
-    senha = dados['senha'].strip()
+    login = dados.get('login', '').strip()
+    senha = dados.get('senha', '').strip()
+
+    if not login or not senha:
+        return jsonify({'erro': 'Login e senha são obrigatórios'}), 400
 
     usuario = Usuario.query.filter_by(login=login).first()
 
@@ -59,10 +62,17 @@ def login():
 @app.route('/cadastro', methods=['POST'])
 def cadastro():
     dados = request.get_json()
-    login = dados['login'].strip()
-    senha = dados['senha'].strip()
-    senha_hash = generate_password_hash(senha)
+    login = dados.get('login', '').strip() 
+    senha = dados.get('senha', '').strip()
 
+    if not login or not senha:
+        return jsonify({'erro': 'Login e senha são obrigatórios'}), 400
+    
+    usuario_existente = Usuario.query.filter_by(login=login).first()
+    if usuario_existente:
+        return jsonify({'erro': 'Login já existe'}), 409
+
+    senha_hash = generate_password_hash(senha)
     novo_usuario = Usuario(login=login, senha=senha_hash)
 
     db.session.add(novo_usuario)
@@ -74,16 +84,19 @@ def cadastro():
 @app.route('/contatos', methods=['POST'])
 def adicionar():
     if 'usuario_id' not in session:
-        return jsonify({'erro': 'Faça o login!'}), 401
+        return jsonify({'erro': 'não autenticado'}), 401
 
     dados = request.get_json()
-    nome = dados['nome'].strip()
-    telefone = dados['telefone'].strip()
-    email = dados['email'].strip()
+    nome = dados.get('nome', '').strip()
+    telefone = dados.get('telefone', '').strip()
+    email = dados.get('email', '').strip()
+
+    if not nome or not telefone or not email:
+        return jsonify({'erro': 'Nome, telefone e email são obrigatórios'}), 400
 
     novo_contato = Contato(nome=nome, email=email, telefone=telefone, usuario_id=session['usuario_id'])
 
-    db.session.add(novo_contato)
+    db.session.add(novo_contato) 
     db.session.commit()
 
     return jsonify({'mensagem': 'Contato adicionado com sucesso!'}), 201
@@ -113,9 +126,12 @@ def editar(id):
         return jsonify({'erro': 'Contato não localizado!'}), 404
 
     dados = request.get_json()
-    nome = dados['nome'].strip()
-    telefone = dados['telefone'].strip()
-    email = dados['email'].strip()
+    nome = dados.get('nome', '').strip()
+    telefone = dados.get('telefone', '').strip()
+    email = dados.get('email', '').strip()
+
+    if not nome or not telefone or not email:
+        return jsonify({'erro': 'Nome, telefone e email são obrigatórios'}), 400
 
     contato.nome = nome
     contato.telefone = telefone
@@ -142,24 +158,30 @@ def deletar(id):
 @app.route('/contatos/texto', methods=['POST'])
 def adicionartexto():
     if 'usuario_id' not in session:
-        return jsonify({'erro': 'Faça o login!'}), 401
+        return jsonify({'erro': 'não autenticado'}), 401
 
-    requisicao = request.get_json()        # lê o JSON que chegou na rota
-    texto = requisicao['texto']            # pega o campo "texto"
+    requisicao = request.get_json()                       # lê o JSON que chegou na rota
+    texto = requisicao.get('texto', '').strip()           # pega o campo "texto"
+
+    if not texto:
+        return jsonify({'erro': 'Texto é obrigatório'}), 400
 
     resposta = cliente.models.generate_content(
         model='gemini-3.5-flash-lite',
         contents=f'''Extraia do texto abaixo o nome, o telefone e o e-mail.
 Responda somente com um JSON contendo exatamente as chaves "nome", "telefone" e "email", sem nenhum texto antes ou depois.
 
-Texto: {texto}'''                          # f-string encaixa o texto recebido
+Texto: {texto}'''                                          # f-string encaixa o texto recebido
     )
 
-    dados = json.loads(resposta.text)      # resposta do Gemini → dicionário
- 
-    nome = dados['nome'].strip()
-    telefone = dados['telefone'].strip()
-    email = dados['email'].strip()
+    dados = json.loads(resposta.text)                     # resposta do Gemini → dicionário
+
+    nome = (dados.get('nome') or '').strip()              # cobre campo ausente ou null
+    telefone = (dados.get('telefone') or '').strip()
+    email = (dados.get('email') or '').strip()
+
+    if not nome or not telefone or not email:
+        return jsonify({'erro': 'Não foi possível identificar nome, telefone e email no texto'}), 400
 
     novo_contato = Contato(nome=nome, email=email, telefone=telefone, usuario_id=session['usuario_id'])
 
