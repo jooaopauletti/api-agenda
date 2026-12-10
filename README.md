@@ -7,6 +7,8 @@ API REST desenvolvida em Python com Flask e SQLAlchemy, sem interface HTML — t
 - 👤 Autenticação via sessão
 - ✅ CRUD completo de contatos (criar, listar, buscar, editar, remover), vinculados ao usuário autenticado
 - 🤖 Cadastro de contatos a partir de texto livre: a IA (Google Gemini) extrai nome, telefone e e-mail automaticamente
+- 🛡️ Validação de dados: campos obrigatórios, login duplicado e respostas de erro padronizadas
+- 🧪 Testes automatizados com pytest, incluindo mock da API do Gemini
 - 🐳 Pronta para rodar em container Docker
 
 ## Endpoints
@@ -27,6 +29,17 @@ API REST desenvolvida em Python com Flask e SQLAlchemy, sem interface HTML — t
 POST /contatos/texto
 {"texto": "Salva o Pedro Lima, telefone 11 97777-6666, email pedro@email.com"}
 ```
+
+### Códigos de resposta
+
+| Código | Significado                                      |
+|--------|--------------------------------------------------|
+| 200    | Sucesso                                          |
+| 201    | Recurso criado                                   |
+| 400    | Campos obrigatórios ausentes ou vazios           |
+| 401    | Não autenticado ou login/senha inválidos         |
+| 404    | Contato não encontrado                           |
+| 409    | Login já existe                                  |
 
 ## Variáveis de ambiente
 Crie um arquivo `.env` na raiz do projeto (sem aspas nos valores):
@@ -61,7 +74,14 @@ pip install -r requirements.txt
 python app.py
 ```
 
-## Testando a API
+## Testes
+Os testes usam um banco em memória e simulam as respostas do Gemini (mock), então não alteram seus dados nem consomem a API.
+
+```bash
+pytest
+```
+
+## Testando manualmente
 Recomendado usar o [Postman](https://www.postman.com/) para testar os endpoints, já que não há interface visual.
 
 ## Tecnologias
@@ -71,6 +91,7 @@ Recomendado usar o [Postman](https://www.postman.com/) para testar os endpoints,
 - SQLite
 - Werkzeug (hash de senha)
 - Google Gemini API (IA generativa)
+- pytest + unittest.mock
 - Docker
 
 ## Autor
