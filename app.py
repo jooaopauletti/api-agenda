@@ -11,11 +11,11 @@ SECRET_KEY = os.getenv('SECRET_KEY')
 GEMINI_API_KEY = os.getenv('GEMINI_API_KEY')
 cliente = genai.Client(api_key=GEMINI_API_KEY)
 
-DB_NAME = 'apiagenda.db'
+DATABASE_URL = os.getenv('DATABASE_URL', 'sqlite:///apiagenda.db')
 
 app = Flask(__name__)
 app.secret_key = SECRET_KEY
-app.config['SQLALCHEMY_DATABASE_URI'] = f'sqlite:///{DB_NAME}'
+app.config['SQLALCHEMY_DATABASE_URI'] = DATABASE_URL
 db.init_app(app)
 
 with app.app_context():
