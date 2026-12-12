@@ -2,6 +2,10 @@
 
 API REST desenvolvida em Python com Flask e SQLAlchemy, sem interface HTML — toda comunicação é feita via JSON. Cada usuário possui login próprio e gerencia sua lista de contatos de forma independente.
 
+🌐 **API no ar:** https://api-agenda-lms5.onrender.com
+
+> Hospedada no plano gratuito do Render: após 15 minutos sem uso a API "hiberna", e a primeira requisição pode levar cerca de 1 minuto. O banco de dados é reiniciado periodicamente, então os dados de teste não são permanentes.
+
 ## Funcionalidades
 - 🔐 Cadastro e login de usuários (senha protegida com hash)
 - 👤 Autenticação via sessão
@@ -9,7 +13,8 @@ API REST desenvolvida em Python com Flask e SQLAlchemy, sem interface HTML — t
 - 🤖 Cadastro de contatos a partir de texto livre: a IA (Google Gemini) extrai nome, telefone e e-mail automaticamente
 - 🛡️ Validação de dados: campos obrigatórios, login duplicado e respostas de erro padronizadas
 - 🧪 Testes automatizados com pytest, incluindo mock da API do Gemini
-- 🐳 Pronta para rodar em container Docker
+- 🐳 Containerizada com Docker e servida com Gunicorn
+- 🚀 Deploy contínuo no Render a cada push na branch `main`
 
 ## Endpoints
 
@@ -56,7 +61,7 @@ Requer o [Docker](https://www.docker.com/) instalado.
 
 ```bash
 docker build -t api-agenda .
-docker run -p 5000:5000 --env-file .env api-agenda
+docker run --rm -p 5000:5000 --env-file .env api-agenda
 ```
 
 A API fica disponível em `http://localhost:5000`.
@@ -82,7 +87,7 @@ pytest
 ```
 
 ## Testando manualmente
-Recomendado usar o [Postman](https://www.postman.com/) para testar os endpoints, já que não há interface visual.
+Recomendado usar o [Postman](https://www.postman.com/) para testar os endpoints, já que não há interface visual. Use a URL da API no ar ou `http://localhost:5000`.
 
 ## Tecnologias
 - Python 3.12
@@ -93,6 +98,8 @@ Recomendado usar o [Postman](https://www.postman.com/) para testar os endpoints,
 - Google Gemini API (IA generativa)
 - pytest + unittest.mock
 - Docker
+- Gunicorn
+- Render (deploy)
 
 ## Autor
 João Pauletti
