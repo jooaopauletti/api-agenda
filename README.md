@@ -11,7 +11,7 @@ API REST desenvolvida em Python com Flask e SQLAlchemy, sem interface HTML — t
 - 👤 Autenticação via sessão
 - ✅ CRUD completo de contatos (criar, listar, buscar, editar, remover), vinculados ao usuário autenticado
 - 🤖 Cadastro de contatos a partir de texto livre: a IA (Google Gemini) extrai nome, telefone e e-mail automaticamente
-- 🛡️ Validação de dados: campos obrigatórios, login duplicado e respostas de erro padronizadas
+- 🛡️ Validação de dados: campos obrigatórios, login duplicado, falhas da IA e respostas de erro padronizadas
 - 🧪 Testes automatizados com pytest, incluindo mock da API do Gemini
 - 🐳 Containerizada com Docker e servida com Gunicorn
 - 🚀 Deploy contínuo no Render a cada push na branch `main`
@@ -45,6 +45,7 @@ POST /contatos/texto
 | 401    | Não autenticado ou login/senha inválidos         |
 | 404    | Contato não encontrado                           |
 | 409    | Login já existe                                  |
+| 503    | Serviço de IA indisponível                       |
 
 ## Variáveis de ambiente
 Crie um arquivo `.env` na raiz do projeto (sem aspas nos valores):
@@ -80,7 +81,7 @@ python app.py
 ```
 
 ## Testes
-Os testes usam um banco em memória e simulam as respostas do Gemini (mock), então não alteram seus dados nem consomem a API.
+Os 16 testes usam um banco em memória e simulam as respostas do Gemini (mock), inclusive falhas da IA, então não alteram seus dados nem consomem a API.
 
 ```bash
 pytest
