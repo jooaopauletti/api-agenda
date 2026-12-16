@@ -135,3 +135,11 @@ def test_texto_ia_sem_email(client):
         resposta = client.post('/contatos/texto', json={'texto': 'Salva o Pedro...'})
 
     assert resposta.status_code == 400
+
+def test_texto_gemini_indisponivel(client):
+    fazer_login(client)
+    with patch('app.cliente.models.generate_content', side_effect=Exception('Gemini fora do ar')):
+        resposta = client.post('/contatos/texto', json={'texto': 'Salva o Pedro...'})
+
+    assert resposta.status_code == 503
+    assert resposta.get_json()['erro'] == 'Serviço de IA indisponível'

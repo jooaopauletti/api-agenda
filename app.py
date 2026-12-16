@@ -166,15 +166,18 @@ def adicionartexto():
     if not texto:
         return jsonify({'erro': 'Texto é obrigatório'}), 400
 
-    resposta = cliente.models.generate_content(
-        model='gemini-3.5-flash-lite',
-        contents=f'''Extraia do texto abaixo o nome, o telefone e o e-mail.
-Responda somente com um JSON contendo exatamente as chaves "nome", "telefone" e "email", sem nenhum texto antes ou depois.
+    try:
+        resposta = cliente.models.generate_content(
+            model='gemini-3.5-flash-lite',
+            contents=f'''Extraia do texto abaixo o nome, o telefone e o e-mail.
+    Responda somente com um JSON contendo exatamente as chaves "nome", "telefone" e "email", sem nenhum texto antes ou depois.
 
-Texto: {texto}'''                                          # f-string encaixa o texto recebido
-    )
+    Texto: {texto}'''                                          # f-string encaixa o texto recebido
+        )
 
-    dados = json.loads(resposta.text)                     # resposta do Gemini → dicionário
+        dados = json.loads(resposta.text)                     # resposta do Gemini → dicionário
+    except Exception:
+        return jsonify({'erro': 'Serviço de IA indisponível'}), 503
 
     nome = (dados.get('nome') or '').strip()              # cobre campo ausente ou null
     telefone = (dados.get('telefone') or '').strip()
